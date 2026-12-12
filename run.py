@@ -66,21 +66,29 @@ async def main() -> int:
     if app_error:
         print(f"Error: {app_error}")
 
-    # Generate combined JSON
-    combined = save_all_projects(website_projects, app_projects)
-
+    # Generate combined JSON only if at least one scraper succeeded
     overall_status = (
         "COMPLETED"
         if website_status == "SUCCESS" and app_status == "SUCCESS"
         else ("PARTIAL" if website_status == "SUCCESS" or app_status == "SUCCESS" else "FAILED")
     )
 
+    if overall_status != "FAILED":
+        combined = save_all_projects(website_projects, app_projects)
+        total_web = combined.summary.total_website_projects
+        total_app = combined.summary.total_app_projects
+        total_all = combined.summary.total_projects
+    else:
+        total_web = 0
+        total_app = 0
+        total_all = 0
+
     print("\n" + "-" * 52)
     print("                   FINAL SUMMARY")
     print("-" * 52)
-    print(f"Website Projects: {combined.summary.total_website_projects}")
-    print(f"App Projects: {combined.summary.total_app_projects}")
-    print(f"Total Projects: {combined.summary.total_projects}")
+    print(f"Website Projects: {total_web}")
+    print(f"App Projects: {total_app}")
+    print(f"Total Projects: {total_all}")
     print("\nGenerated Files:\n")
     if WEBSITE_PROJECTS_FILE.exists():
         print("[+] data/website_projects.json")
